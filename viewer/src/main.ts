@@ -142,9 +142,8 @@ function createPlots(tracks: FeatureCollection) {
         collection: tracks,
         attributes: { axis: ['station_m', 'ele'], color: grade.property },
         labels: { axis: ['metres north of section A-B', 'rail elevation, m'], title: ' ' },
-        colorMapInterpolator: grade.interpolator,
-        domainSpec: { type: ColorMapDomainStrategy.USER, params: grade.domain },
-        tickFormats: ['d', '.1f'],   // the default '~s' would print 0.5 as "500m"
+        style: { colorMap: { interpolator: grade.interpolator, domainSpec: { type: ColorMapDomainStrategy.USER, params: grade.domain } } },
+        ticks: { x: { format: 'd' }, y: { format: '.1f' } },   // the default '~s' would print 0.5 as "500m"
         margins: { left: 50, right: 12, top: 10, bottom: 44 },
         width: 400, height: 230,
         events: [PlotEvent.BRUSH],
@@ -157,7 +156,7 @@ function createPlots(tracks: FeatureCollection) {
         attributes: { axis: ['grade_pct', '@transform'] },
         labels: { axis: ['slope, %', 'pieces of track'], title: ' ' },
         transform: { preset: 'binning-1d', options: { bins: 12 } },
-        tickFormats: ['.1f', 'd'],
+        ticks: { x: { format: '.1f' }, y: { format: 'd' } },
         margins: { left: 50, right: 12, top: 10, bottom: 90 },
         width: 400, height: 230,
         events: [PlotEvent.BRUSH_X],
@@ -170,14 +169,14 @@ function createPlots(tracks: FeatureCollection) {
 
 /** Shows the same pieces of track as selected in the 3D view and in both plots. */
 function select(selection: number[], source: 'map' | 'profile' | 'grades') {
-    if (source !== 'map') map.setHighlightedIds('tracks', selection);
+    if (source !== 'map') map.setSelection('tracks', selection);
     if (source !== 'profile') plots?.profile.setSelection(selection);
     if (source !== 'grades') plots?.grades.setSelection(selection);
     map.requestRender();
 }
 
 function setPickLayer(id: string) {
-    for (const def of LAYERS) map.updateRenderInfo(def.id, { isPick: def.id === id });
+    for (const def of LAYERS) map.updateRenderInfo(def.id, { isClick: def.id === id });
 }
 
 function showInfo(feature?: Feature) {
@@ -268,17 +267,17 @@ async function main() {
     pick.value = 'tracks';
     pick.addEventListener('change', () => { setPickLayer(pick.value); showInfo(); });
 
-    map.events.on(MapEvent.PICKING, ({ selection, layerId }) => {
+    map.events.on(MapEvent.CLICK, ({ selection, layerId }) => {
         const fc = loaded.get(layerId);
         const id = selection[selection.length - 1];
-        map.setHighlightedIds(layerId, selection.length ? [id] : []);
+        map.setSelection(layerId, selection.length ? [id] : []);
         if (layerId === 'tracks') select(selection.length ? [id] : [], 'map');
         showInfo(selection.length && fc ? fc.features[id] : undefined);
     });
 
     $('#clear-selection').addEventListener('click', () => {
         select([], 'map');
-        for (const def of LAYERS) map.setHighlightedIds(def.id, []);
+        for (const def of LAYERS) map.setSelection(def.id, []);
         showInfo();
     });
     document.querySelectorAll<HTMLElement>('#evidence-legend .sw').forEach(sw => {

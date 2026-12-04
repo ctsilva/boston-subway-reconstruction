@@ -611,7 +611,7 @@ itself.
 | `scripts/check.py` | Checks the built data against itself: clearances, valid shapes, consistent numbers. |
 | `scripts/georeference.py` | Redoes the match to OpenStreetMap and redraws `docs/osm_overlay.png`. |
 | `scripts/overlay.py` | Redraws `docs/trace_overlay.png`. |
-| `viewer/` | The web page: the 3D view and the plots. `package.json` lists the Autark version it uses (4.1.1). |
+| `viewer/` | The web page: the 3D view and the plots. `package.json` lists the Autark version it uses (5.0.0-rc.3). |
 | `data/plan_1897.geojson` | The flat plan on the real map. |
 | `data/scenarios/<name>/tracks.geojson` | The tracks in 3D, in 3 m pieces, each with height, depth, cover, slope, `basis` and `plan_basis`. |
 | `data/scenarios/<name>/subway_3d.geojson` | The structure as blocks: roof, walls, floor, platforms, tracks, stairs, passage, conduit. |
@@ -637,7 +637,7 @@ the packages with `npm install @urban-toolkit/autk-map @urban-toolkit/autk-plot`
 ```ts
 map.loadCollection('tracks', { collection: tracks, type: 'buildings' });
 map.updateThematic('tracks', { collection: tracks, property: 'properties.abs_grade_pct' });
-map.updateRenderInfo('tracks', { isColorMap: true, isPick: true });
+map.updateRenderInfo('tracks', { isColorMap: true, isClick: true });
 
 const profile = new AutkPlot(div, {
     type: 'scatterplot', collection: tracks,
@@ -646,8 +646,8 @@ const profile = new AutkPlot(div, {
 });
 
 // link the two: a feature's position in the collection identifies it in both
-profile.events.on(PlotEvent.BRUSH, ({ selection }) => map.setHighlightedIds('tracks', selection));
-map.events.on(MapEvent.PICKING, ({ selection }) => profile.setSelection(selection));
+profile.events.on(PlotEvent.BRUSH, ({ selection }) => map.setSelection('tracks', selection));
+map.events.on(MapEvent.CLICK, ({ selection }) => profile.setSelection(selection));
 ```
 
 `viewer/src/main.ts` is a complete, short example. Three things to know:
